@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Mapa espiritual del mundo</title>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+}
+
+#map{
+height:500px;
+width:80%;
+margin:auto;
+}
+
+.religion-icon{
+text-align:center;
+font-size:26px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Mapa espiritual del mundo</h1>
+<p>Haz clic en el mapa para elegir tu espacio espiritual</p>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([20,0],2);
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+maxZoom: 18
+}).addTo(map);
+
+var puntos = JSON.parse(localStorage.getItem("puntos")) || [];
+
+function dibujarPunto(p){
+L.marker([p.lat,p.lng],{
+icon: L.divIcon({
+className:'',
+html:'<div class="religion-icon">'+p.simbolo+'</div>',
+iconSize:[30,30],
+iconAnchor:[15,15]
+})
+}).addTo(map)
+.bindPopup("Religión: "+p.simbolo);
+}
+
+puntos.forEach(dibujarPunto);
+
+map.on('click', function(e){
+
+var religion = prompt(
+"Elige tu religión:\n\n1 - Cristianismo ✝\n2 - Islam ☪\n3 - Judaísmo ✡\n4 - Hinduismo 🕉\n5 - Budismo ☸"
+);
+
+var simbolo = "";
+
+if(religion == "1") simbolo = "✝";
+if(religion == "2") simbolo = "☪";
+if(religion == "3") simbolo = "✡";
+if(religion == "4") simbolo = "🕉";
+if(religion == "5") simbolo = "☸";
+
+if(simbolo !== ""){
+
+var punto = {
+lat: e.latlng.lat,
+lng: e.latlng.lng,
+simbolo: simbolo
+};
+
+puntos.push(punto);
+
+localStorage.setItem("puntos", JSON.stringify(puntos));
+
+dibujarPunto(punto);
+
+}
+
+});
+
+</script>
+
+
+
+</body>
+</html>
